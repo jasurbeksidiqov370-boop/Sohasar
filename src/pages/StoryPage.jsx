@@ -18,7 +18,7 @@ export default function StoryPage() {
     let cancelled = false
     ;(async () => {
       const { data: s } = await supabase.from('stories')
-        .select('*,profiles(id,username,display_name)').eq('id', id).maybeSingle()
+        .select('*,profiles!stories_author_id_fkey(id,username,display_name)').eq('id', id).maybeSingle()
       if (cancelled) return
       setStory(s || null)
       if (!s) return

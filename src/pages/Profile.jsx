@@ -18,7 +18,7 @@ export default function Profile() {
       setP(data || null)
       if (!data) return
       const { data: s } = await supabase.from('stories')
-        .select('id,title,blurb,cover_url,genre,created_at,profiles(username,display_name),story_votes(count)')
+        .select('id,title,blurb,cover_url,genre,created_at,profiles!stories_author_id_fkey(username,display_name),story_votes(count)')
         .eq('author_id', data.id).eq('status', 'published').order('created_at', { ascending: false })
       setStories(s || [])
       const { count } = await supabase.from('follows').select('*', { count: 'exact', head: true }).eq('following_id', data.id)

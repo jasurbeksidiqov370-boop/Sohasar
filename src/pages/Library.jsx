@@ -10,7 +10,7 @@ export default function Library() {
 
   useEffect(() => {
     supabase.from('library')
-      .select('added_at,stories(id,title,blurb,cover_url,genre,created_at,status,profiles(username,display_name),story_votes(count))')
+      .select('added_at,stories(id,title,blurb,cover_url,genre,created_at,status,profiles!stories_author_id_fkey(username,display_name),story_votes(count))')
       .eq('user_id', user.id).order('added_at', { ascending: false })
       .then(({ data }) => setItems((data || []).map((r) => r.stories).filter(Boolean)))
   }, [user])
