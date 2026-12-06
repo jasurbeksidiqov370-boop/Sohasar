@@ -14,21 +14,21 @@ export default function Write() {
   }, [user])
 
   return (
-    <main className="page narrow">
+    <main className="wrap narrow">
       <div className="row-between">
-        <h1>Your stories</h1>
-        <Link className="btn" to="/write/new">New story</Link>
+        <h1>Hikoyalarim</h1>
+        <Link className="btn" to="/write/new">Yangi hikoya</Link>
       </div>
-      {stories === null && <p className="state">Loading…</p>}
-      {stories?.length === 0 && <p className="state">You have not written anything yet. Start with a new story.</p>}
+      {stories === null && <p className="state">Yuklanmoqda…</p>}
+      {stories?.length === 0 && <p className="state">Hali hikoya yozmagansiz. “Yangi hikoya” tugmasini bosing.</p>}
       <ul className="plain-list">
         {stories?.map((s) => (
           <li key={s.id} className="row-between">
             <div>
               <Link to={`/write/${s.id}`}><strong>{s.title}</strong></Link>
-              <p className="muted">{s.chapters?.[0]?.count ?? 0} chapters · {s.status === 'published' ? 'Published' : 'Draft'}</p>
+              <p className="muted">{s.chapters?.[0]?.count ?? 0} ta bob · {s.status === 'published' ? 'E’lon qilingan' : 'Qoralama'}</p>
             </div>
-            <Link className="btn ghost small" to={`/story/${s.id}`}>View</Link>
+            <Link className="btn ghost small" to={`/story/${s.id}`}>Ko‘rish</Link>
           </li>
         ))}
       </ul>

@@ -31,48 +31,49 @@ export default function ChapterEditor() {
       const position = (last?.[0]?.position ?? 0) + 1
       const { error } = await supabase.from('chapters').insert({ ...form, story_id: storyId, position })
       setBusy(false)
-      if (error) { setError('Could not save the chapter. Try again.'); return }
+      if (error) { setError('Bobni saqlab bo‘lmadi. Qayta urinib ko‘ring.'); return }
+      await supabase.from('stories').update({ updated_at: new Date().toISOString() }).eq('id', storyId)
       navigate(`/write/${storyId}`)
     } else {
       const { error } = await supabase.from('chapters')
         .update({ ...form, updated_at: new Date().toISOString() }).eq('id', chapterId)
       setBusy(false)
-      if (error) { setError('Could not save the chapter. Try again.'); return }
-      setMsg('Saved.')
+      if (error) { setError('Bobni saqlab bo‘lmadi. Qayta urinib ko‘ring.'); return }
+      await supabase.from('stories').update({ updated_at: new Date().toISOString() }).eq('id', storyId)
+      setMsg('Saqlandi.')
     }
   }
 
   const remove = async () => {
-    if (!confirm('Delete this chapter? This cannot be undone.')) return
+    if (!confirm('Bob o‘chiriladi. Buni qaytarib bo‘lmaydi. Davom etasizmi?')) return
     await supabase.from('chapters').delete().eq('id', chapterId)
     navigate(`/write/${storyId}`)
   }
 
-  if (!loaded) return <p className="state">Loading…</p>
+  if (!loaded) return <p className="state">Yuklanmoqda…</p>
 
   return (
-    <main className="page narrow">
-      <p className="crumb"><Link to={`/write/${storyId}`}>← Back to story</Link></p>
-      <h1>{isNew ? 'New chapter' : 'Edit chapter'}</h1>
+    <main className="wrap narrow">
+      <p className="crumbs"><Link to={`/write/${storyId}`}>← Hikoyaga qaytish</Link></p>
+      <h1>{isNew ? 'Yangi bob' : 'Bobni tahrirlash'}</h1>
       <form onSubmit={save} className="form">
-        <label>Chapter title
+        <label>Bob nomi
           <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required maxLength={120} />
         </label>
-        <label>Text <span className="muted">· {wordCount(form.body)} words · press Enter twice for a new paragraph</span>
-          <textarea className="editor" rows={22} value={form.body}
-            onChange={(e) => setForm({ ...form, body: e.target.value })} />
+        <label>Matn <span className="muted">· {wordCount(form.body)} ta so‘z · yangi abzats uchun Enter bosing</span>
+          <textarea className="editor" rows={22} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
         </label>
-        <label>Visibility
+        <label>Ko‘rinish
           <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
-            <option value="draft">Draft (only you)</option>
-            <option value="published">Published (readers can see it)</option>
+            <option value="draft">Qoralama (faqat siz ko‘rasiz)</option>
+            <option value="published">E’lon qilingan (o‘quvchilar ko‘radi)</option>
           </select>
         </label>
         {error && <p className="error" role="alert">{error}</p>}
         {msg && <p className="notice" role="status">{msg}</p>}
         <div className="actions">
-          <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save chapter'}</button>
-          {!isNew && <button type="button" className="btn ghost danger" onClick={remove}>Delete chapter</button>}
+          <button className="btn" disabled={busy}>{busy ? 'Saqlanmoqda…' : 'Bobni saqlash'}</button>
+          {!isNew && <button type="button" className="btn ghost danger" onClick={remove}>Bobni o‘chirish</button>}
         </div>
       </form>
     </main>

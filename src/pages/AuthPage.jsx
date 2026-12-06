@@ -19,48 +19,46 @@ export default function AuthPage() {
     if (mode === 'signup') {
       const clean = username.trim().toLowerCase()
       if (!/^[a-z0-9_]{3,20}$/.test(clean)) {
-        setError('Username must be 3–20 characters: letters a–z, numbers, or underscore.')
+        setError('Foydalanuvchi nomi 3–20 belgi bo‘lsin: lotin harflari (a–z), raqamlar yoki pastki chiziq.')
         setBusy(false); return
       }
-      const { data, error } = await supabase.auth.signUp({
-        email, password, options: { data: { username: clean } },
-      })
+      const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { username: clean } } })
       setBusy(false)
-      if (error) { setError(error.message); return }
-      if (!data.session) { setNotice('Check your email to confirm your account, then log in.'); return }
+      if (error) { console.error(error); setError('Ro‘yxatdan o‘tib bo‘lmadi. Email yoki foydalanuvchi nomi band bo‘lishi mumkin.'); return }
+      if (!data.session) { setNotice('Emailingizni tekshiring: tasdiqlash havolasini bosing, so‘ng kiring.'); return }
       navigate('/')
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
       setBusy(false)
-      if (error) { setError('Email or password is incorrect.'); return }
+      if (error) { setError('Email yoki parol noto‘g‘ri.'); return }
       navigate('/')
     }
   }
 
   return (
-    <main className="page narrow">
-      <h1>{mode === 'signup' ? 'Join Şohasar' : 'Log in to Şohasar'}</h1>
+    <main className="wrap narrow">
+      <h1>{mode === 'signup' ? 'Şohasar’ga qo‘shiling' : 'Şohasar’ga kirish'}</h1>
       <form onSubmit={submit} className="form">
         {mode === 'signup' && (
-          <label>Username
+          <label>Foydalanuvchi nomi
             <input value={username} onChange={(e) => setUsername(e.target.value)} required autoComplete="username" />
           </label>
         )}
         <label>Email
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
         </label>
-        <label>Password
+        <label>Parol
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6}
             autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} />
         </label>
         {error && <p className="error" role="alert">{error}</p>}
         {notice && <p className="notice" role="status">{notice}</p>}
-        <button className="btn" disabled={busy}>{busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Log in'}</button>
+        <button className="btn" disabled={busy}>{busy ? 'Iltimos, kuting…' : mode === 'signup' ? 'Hisob yaratish' : 'Kirish'}</button>
       </form>
       <p className="muted">
-        {mode === 'signup' ? 'Already have an account?' : 'New here?'}{' '}
+        {mode === 'signup' ? 'Hisobingiz bormi?' : 'Yangimisiz?'}{' '}
         <button className="link" onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setError('') }}>
-          {mode === 'signup' ? 'Log in' : 'Create an account'}
+          {mode === 'signup' ? 'Kirish' : 'Hisob yaratish'}
         </button>
       </p>
     </main>

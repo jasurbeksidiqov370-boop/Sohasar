@@ -1,13 +1,15 @@
-// Shows the uploaded cover, or a generated one from the title when there is none.
-export default function Cover({ story, size = 'md' }) {
+import { hueOf } from '../lib.js'
+
+// Uploaded cover, or a generated one from the title when there is none
+export default function Cover({ story, big = false }) {
   if (story.cover_url) {
-    return <img className={`cover ${size}`} src={story.cover_url} alt={`Cover of ${story.title}`} loading="lazy" />
+    return <img className={`cover${big ? ' big' : ''}`} src={story.cover_url} alt={`${story.title} muqovasi`} loading="lazy" />
   }
-  let h = 0
-  for (const ch of story.title) h = (h * 31 + ch.charCodeAt(0)) % 360
-  const style = { background: `linear-gradient(160deg, hsl(${h} 42% 30%), hsl(${(h + 50) % 360} 50% 16%))` }
+  const h = hueOf(story.title), h2 = (h + 50) % 360
+  const style = { '--c1': `hsl(${h},42%,32%)`, '--c2': `hsl(${h2},50%,15%)` }
   return (
-    <div className={`cover generated ${size}`} style={style} aria-hidden="true">
+    <div className={`cover${big ? ' big' : ''}`} style={style} role="img" aria-label={`${story.title} muqovasi`}>
+      <i>{story.title[0]}</i>
       <span>{story.title}</span>
     </div>
   )

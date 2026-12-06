@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../supabase'
 import { useAuth } from '../AuthContext.jsx'
-import { GENRES, parseTags } from '../lib.js'
+import { GENRES, AGES, parseTags } from '../lib.js'
 
 export default function StoryEditor() {
   const { id } = useParams()
   const isNew = !id
   const { user } = useAuth()
   const navigate = useNavigate()
-  const [form, setForm] = useState({ title: '', blurb: '', genre: 'Fantasy', tags: '', status: 'draft', cover_url: '' })
+  const [form, setForm] = useState({ title: '', alt_title: '', blurb: '', genre: GENRES[1], age_rating: '12+', tags: '', status: 'draft', cover_url: '' })
   const [chapters, setChapters] = useState([])
   const [file, setFile] = useState(null)
   const [loaded, setLoaded] = useState(isNew)
@@ -22,7 +22,7 @@ export default function StoryEditor() {
     ;(async () => {
       const { data: s } = await supabase.from('stories').select('*').eq('id', id).eq('author_id', user.id).maybeSingle()
       if (!s) { navigate('/write'); return }
-      setForm({ ...s, tags: (s.tags || []).join(', '), cover_url: s.cover_url || '', genre: s.genre || 'Other' })
+      setForm({ ...s, alt_title: s.alt_title || '', tags: (s.tags || []).join(', '), cover_url: s.cover_url || '', genre: s.genre || GENRES[0], age_rating: s.age_rating || '12+' })
       const { data: ch } = await supabase.from('chapters').select('id,position,title,status').eq('story_id', id).order('position')
       setChapters(ch || [])
       setLoaded(true)
@@ -44,8 +44,9 @@ export default function StoryEditor() {
         cover_url = supabase.storage.from('covers').getPublicUrl(path).data.publicUrl
       }
       const row = {
-        title: form.title.trim(), blurb: form.blurb.trim(), genre: form.genre,
-        tags: parseTags(form.tags), status: form.status, cover_url, updated_at: new Date().toISOString(),
+        title: form.title.trim(), alt_title: form.alt_title.trim() || null, blurb: form.blurb.trim(),
+        genre: form.genre, age_rating: form.age_rating, tags: parseTags(form.tags),
+        status: form.status, cover_url, updated_at: new Date().toISOString(),
       }
       if (isNew) {
         const { data, error } = await supabase.from('stories').insert({ ...row, author_id: user.id }).select('id').single()
@@ -55,69 +56,75 @@ export default function StoryEditor() {
         const { error } = await supabase.from('stories').update(row).eq('id', id)
         if (error) throw error
         setForm((f) => ({ ...f, cover_url: cover_url || '' })); setFile(null)
-        setMsg('Saved.')
+        setMsg('Saqlandi.')
       }
     } catch (err) {
-      setError('Could not save your story. Check your connection and try again.')
       console.error(err)
+      setError('Hikoyani saqlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.')
     }
     setBusy(false)
   }
 
   const remove = async () => {
-    if (!confirm('Delete this story and all its chapters? This cannot be undone.')) return
+    if (!confirm('Hikoya va uning barcha boblari o‘chiriladi. Buni qaytarib bo‘lmaydi. Davom etasizmi?')) return
     await supabase.from('stories').delete().eq('id', id)
     navigate('/write')
   }
 
-  if (!loaded) return <p className="state">Loading…</p>
+  if (!loaded) return <p className="state">Yuklanmoqda…</p>
 
   return (
-    <main className="page narrow">
-      <h1>{isNew ? 'New story' : 'Edit story'}</h1>
+    <main className="wrap narrow">
+      <h1>{isNew ? 'Yangi hikoya' : 'Hikoyani tahrirlash'}</h1>
       <form onSubmit={save} className="form">
-        <label>Title
+        <label>Sarlavha
           <input value={form.title} onChange={set('title')} required maxLength={120} />
         </label>
-        <label>Blurb
-          <textarea rows={4} value={form.blurb} onChange={set('blurb')} maxLength={1000} placeholder="What is your story about?" />
+        <label>Qo‘shimcha nom <span className="muted">(ixtiyoriy)</span>
+          <input value={form.alt_title} onChange={set('alt_title')} maxLength={120} />
         </label>
-        <label>Genre
+        <label>Tavsif
+          <textarea rows={5} value={form.blurb} onChange={set('blurb')} maxLength={2000} placeholder="Hikoyangiz nima haqida?" />
+        </label>
+        <label>Janr
           <select value={form.genre} onChange={set('genre')}>{GENRES.map((g) => <option key={g}>{g}</option>)}</select>
         </label>
-        <label>Tags <span className="muted">(separate with commas)</span>
-          <input value={form.tags} onChange={set('tags')} placeholder="slow burn, found family" />
+        <label>Yosh chegarasi
+          <select value={form.age_rating} onChange={set('age_rating')}>{AGES.map((a) => <option key={a}>{a}</option>)}</select>
         </label>
-        <label>Cover image
+        <label>Teglar <span className="muted">(vergul bilan ajrating)</span>
+          <input value={form.tags} onChange={set('tags')} placeholder="sevgi, oila, sarguzasht" />
+        </label>
+        <label>Muqova rasmi <span className="muted">(ixtiyoriy; bo‘lmasa avtomatik yasaladi)</span>
           <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files[0] || null)} />
         </label>
-        {form.cover_url && !file && <img className="cover sm" src={form.cover_url} alt="Current cover" />}
-        <label>Visibility
+        {form.cover_url && !file && <img className="cover thumb" src={form.cover_url} alt="Joriy muqova" />}
+        <label>Ko‘rinish
           <select value={form.status} onChange={set('status')}>
-            <option value="draft">Draft (only you)</option>
-            <option value="published">Published (everyone)</option>
+            <option value="draft">Qoralama (faqat siz ko‘rasiz)</option>
+            <option value="published">E’lon qilingan (hamma ko‘radi)</option>
           </select>
         </label>
         {error && <p className="error" role="alert">{error}</p>}
         {msg && <p className="notice" role="status">{msg}</p>}
         <div className="actions">
-          <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save story'}</button>
-          {!isNew && <button type="button" className="btn ghost danger" onClick={remove}>Delete story</button>}
+          <button className="btn" disabled={busy}>{busy ? 'Saqlanmoqda…' : 'Hikoyani saqlash'}</button>
+          {!isNew && <button type="button" className="btn ghost danger" onClick={remove}>Hikoyani o‘chirish</button>}
         </div>
       </form>
 
       {!isNew && (
         <section>
           <div className="row-between">
-            <h2>Chapters</h2>
-            <Link className="btn small" to={`/write/${id}/chapter/new`}>New chapter</Link>
+            <h2>Boblar</h2>
+            <Link className="btn small" to={`/write/${id}/chapter/new`}>Yangi bob</Link>
           </div>
-          {chapters.length === 0 && <p className="state">No chapters yet. Add your first one.</p>}
+          {chapters.length === 0 && <p className="state">Hali bob yo‘q. Birinchi bobni qo‘shing.</p>}
           <ol className="plain-list">
             {chapters.map((c) => (
               <li key={c.id} className="row-between">
                 <Link to={`/write/${id}/chapter/${c.id}`}>{c.title}</Link>
-                <span className="muted">{c.status === 'published' ? 'Published' : 'Draft'}</span>
+                <span className="muted">{c.status === 'published' ? 'E’lon qilingan' : 'Qoralama'}</span>
               </li>
             ))}
           </ol>

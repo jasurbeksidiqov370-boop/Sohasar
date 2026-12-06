@@ -1,34 +1,60 @@
 export const GENRES = [
-  'Romance', 'Fantasy', 'Mystery', 'Sci-fi', 'Historical',
-  'Horror', 'Poetry', 'Young adult', 'Other',
+  'Romantika', 'Fantastika', 'Detektiv', 'Ilmiy fantastika', 'Tarixiy',
+  'Qo‘rqinchli', 'She’riyat', 'O‘smirlar', 'Komediya', 'Drama',
 ]
+export const AGES = ['6+', '12+', '16+', '18+']
+const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
+
+export function fmtDate(iso) {
+  const d = new Date(iso)
+  return `${d.getFullYear()}-yil ${d.getDate()}-${MONTHS[d.getMonth()]}`
+}
 
 export function timeAgo(iso) {
   const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000)
-  if (s < 60) return 'just now'
+  if (s < 60) return 'hozirgina'
   const m = Math.floor(s / 60)
-  if (m < 60) return `${m} min ago`
+  if (m < 60) return `${m} daqiqa oldin`
   const h = Math.floor(m / 60)
-  if (h < 24) return `${h} h ago`
+  if (h < 24) return `${h} soat oldin`
   const d = Math.floor(h / 24)
-  if (d < 30) return `${d} d ago`
-  return new Date(iso).toLocaleDateString()
+  if (d < 30) return `${d} kun oldin`
+  return fmtDate(iso)
 }
 
-export function paragraphs(text) {
-  return (text || '').split(/\n+/).map((p) => p.trim()).filter(Boolean)
+export const paragraphs = (text) => (text || '').split(/\n+/).map((p) => p.trim()).filter(Boolean)
+export const wordCount = (text) => (text || '').trim().split(/\s+/).filter(Boolean).length
+export const parseTags = (input) =>
+  [...new Set(input.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean))].slice(0, 10)
+
+export function hueOf(str) {
+  let h = 0
+  for (const ch of str) h = (h * 31 + ch.charCodeAt(0)) % 360
+  return h
 }
 
-export function wordCount(text) {
-  return (text || '').trim().split(/\s+/).filter(Boolean).length
+export function toast(msg) {
+  const t = document.createElement('div')
+  t.className = 'toast'
+  t.setAttribute('role', 'status')
+  t.textContent = msg
+  document.body.appendChild(t)
+  setTimeout(() => t.remove(), 2400)
 }
 
-export function parseTags(input) {
-  return [...new Set(
-    input.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean)
-  )].slice(0, 10)
+/* Reading progress is kept on this device only */
+const KEY = 'sohasar_progress'
+function readAll() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch { return {} }
 }
-
-export function countOf(rel) {
-  return Array.isArray(rel) && rel[0] ? rel[0].count : 0
+export const progress = {
+  all: () => Object.values(readAll()).sort((a, b) => b.at - a.at),
+  get: (storyId) => readAll()[storyId] || null,
+  set: (storyId, value) => {
+    try {
+      const all = readAll()
+      all[storyId] = { ...value, at: Date.now() }
+      localStorage.setItem(KEY, JSON.stringify(all))
+    } catch { /* storage unavailable */ }
+  },
 }
