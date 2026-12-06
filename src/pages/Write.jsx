@@ -34,7 +34,7 @@ export default function Write() {
           <li key={s.id} className="row-between">
             <div>
               <Link to={`/write/${s.id}`}><strong>{s.title}</strong></Link>
-              <p className="muted">{s.chapters?.[0]?.count ?? 0} ta bob · {s.status === 'published' ? 'E’lon qilingan' : 'Qoralama'} · {fmtNum(s.views)} ko‘rish · {fmtNum(s.reads)} o‘qish</p>
+              <p className="muted">{s.chapters?.[0]?.count ?? 0} ta bob · {s.status === 'published' ? 'Eʼlon qilingan' : 'Qoralama'} · {fmtNum(s.views)} ko‘rish · {fmtNum(s.reads)} o‘qish</p>
             </div>
             <Link className="btn ghost small" to={`/story/${s.id}`}>Ko‘rish</Link>
           </li>

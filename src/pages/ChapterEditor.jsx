@@ -66,7 +66,7 @@ export default function ChapterEditor() {
         <label>Ko‘rinish
           <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
             <option value="draft">Qoralama (faqat siz ko‘rasiz)</option>
-            <option value="published">E’lon qilingan (o‘quvchilar ko‘radi)</option>
+            <option value="published">Eʼlon qilingan (o‘quvchilar ko‘radi)</option>
           </select>
         </label>
         {error && <p className="error" role="alert">{error}</p>}

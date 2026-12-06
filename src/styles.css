@@ -185,3 +185,77 @@ img.cover{object-fit:cover}
   .menu{display:flex;order:5;width:100%;overflow-x:auto;gap:1.1rem}
   .tools{gap:.6rem}
 }
+
+/* ---- Profile: write section ---- */
+.writebox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.3rem 1.3rem;margin:1rem 0 1.5rem}
+.writebox h2{margin:0 0 .8rem;font-size:1.2rem}
+.writebox h3{font-size:1rem;margin:0 0 .5rem}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.2rem}
+.writebox .actions{margin-top:0}
+
+/* ---- Poem editor ---- */
+.swatches{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.5rem}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px var(--line)}
+.sw.on{border-color:var(--acc)}
+.pm-prev{border-radius:14px;padding:1.4rem 1.5rem;color:#fff;font-family:var(--read)}
+.pm-prev h4{margin:0 0 .8rem;font-size:.9rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.pm-prev p{margin:0;font-size:1.2rem;line-height:1.55}
+.pm-prev p.gap{height:.9em}
+
+/* ---- Poems feed (Shorts/Reels style) ---- */
+.pm{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;justify-content:center;background:#080b17;color:#fff;z-index:40}
+.pm-col{position:relative;width:100%;max-width:460px;height:100%;background:#000;overflow:hidden}
+@media(min-width:700px){.pm-col{border-left:1px solid #1d2340;border-right:1px solid #1d2340}}
+.pm-feed{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;outline:none;overscroll-behavior:contain}
+.pm-feed::-webkit-scrollbar{display:none}
+.pm-card{position:relative;height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;
+  background:linear-gradient(165deg,var(--c1),var(--c2));display:flex;flex-direction:column;justify-content:center;
+  padding:5.5rem 5rem 6.5rem 1.6rem;user-select:none;-webkit-user-select:none}
+.pm-glyph{position:absolute;left:-.05em;top:2.2rem;font-family:var(--read);font-size:15rem;line-height:1;opacity:.1;pointer-events:none;font-style:normal}
+.pm-card h2{font-family:var(--read);font-weight:700;font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:0 0 1.2rem}
+.pm-lines{font-family:var(--read);font-size:clamp(1.3rem,5.4vw,1.75rem);line-height:1.55}
+.pm-lines.long{font-size:clamp(1.15rem,4.6vw,1.5rem)}
+.pm-lines p{margin:0 0 .15em}
+.pm-lines p.gap{height:.9em}
+.pm-meta{position:absolute;left:1.2rem;right:5rem;bottom:1.6rem;display:flex;align-items:center;gap:.7rem}
+.pm-av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55)}
+.pm-who{min-width:0;line-height:1.2}
+.pm-who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-who span{font-size:.82rem;color:rgba(255,255,255,.72)}
+.pm-fol{flex:none;margin-left:.3rem;border:1.5px solid #fff;border-radius:8px;padding:.28rem .7rem;font-size:.85rem;font-weight:600;background:none;color:#fff}
+.pm-fol.on{background:rgba(255,255,255,.2);border-color:transparent}
+.pm-acts{position:absolute;right:.7rem;bottom:1.4rem;display:flex;flex-direction:column;align-items:center;gap:1.15rem}
+.pm-act{display:flex;flex-direction:column;align-items:center;gap:.15rem;font-size:.82rem;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.5);background:none;border:0;color:#fff}
+.pm-act .ic{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.28);transition:transform .15s}
+.pm-act:active .ic{transform:scale(.9)}
+.pm-act svg{width:28px;height:28px;fill:#fff}
+.pm-act.like.on svg{fill:#ff5a7a}
+.pm-act.save.on svg{fill:var(--acc)}
+.pm-burst{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;pointer-events:none;animation:pmpop .8s ease-out forwards}
+.pm-burst svg{width:100%;height:100%;fill:#ff5a7a;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4))}
+@keyframes pmpop{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.15);opacity:1}60%{transform:scale(1);opacity:1}100%{transform:scale(1.2) translateY(-30px);opacity:0}}
+.pm-bar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:.6rem;padding:.8rem .9rem;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0))}
+.pm-back{font-weight:800;font-size:1.05rem;letter-spacing:-.01em;padding:.2rem .1rem;white-space:nowrap;flex:none;color:#fff}
+.pm-seg{display:flex;gap:.3rem;margin:0 auto}
+.pm-seg button{padding:.35rem .8rem;border-radius:999px;font-weight:600;font-size:.92rem;color:rgba(255,255,255,.72);background:none;border:0;white-space:nowrap}
+.pm-seg button.on{background:rgba(255,255,255,.2);color:#fff}
+.pm-seg b{font-weight:600;margin-left:.3rem}
+.pm-pos{font-size:.85rem;color:rgba(255,255,255,.72);min-width:2.6rem;text-align:right}
+.pm-pen{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#17203a;font-size:1.1rem;font-weight:700}
+.pm-empty{height:100%;margin:0;display:grid;place-items:center;text-align:center;padding:2rem;color:rgba(255,255,255,.72);line-height:1.5;background:linear-gradient(165deg,#1b2145,#0a0d1a)}
+.pm-empty b{display:block;color:#fff;font-size:1.2rem;margin-bottom:.4rem}
+.pm-hint{position:absolute;left:0;right:5rem;bottom:5.4rem;text-align:center;z-index:4;color:rgba(255,255,255,.72);font-size:.9rem;pointer-events:none;animation:pmbob 1.6s ease-in-out infinite}
+@keyframes pmbob{50%{transform:translateY(6px)}}
+.pm-nav2{position:fixed;top:50%;left:calc(50% + 260px);transform:translateY(-50%);display:flex;flex-direction:column;gap:.7rem;z-index:41}
+.pm-nav2 button{width:46px;height:46px;border-radius:50%;background:#1a2040;color:#fff;border:0;font-size:1.2rem;cursor:pointer}
+.pm-nav2 button:hover{background:#262e5a}
+@media(max-width:760px){.pm-nav2{display:none}}
+@media(prefers-reduced-motion:reduce){.pm-burst,.pm-hint{animation:none}}
+
+/* Phones: home tabs scroll sideways instead of stacking */
+@media(max-width:760px){
+  .tabs{flex-wrap:nowrap;overflow-x:auto;gap:1.3rem;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button,.tabs .all{white-space:nowrap;flex:none}
+  .tabs .sp,.tabs .arrows{display:none}
+}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../supabase'
 import { useAuth } from '../AuthContext.jsx'
 import { toast } from '../lib.js'
@@ -11,6 +11,7 @@ export default function Profile() {
   const { user } = useAuth()
   const [p, setP] = useState(undefined)
   const [stories, setStories] = useState([])
+  const [poems, setPoems] = useState([])
   const [followers, setFollowers] = useState(0)
   const [following, setFollowing] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -26,6 +27,8 @@ export default function Profile() {
         .eq('author_id', data.id).eq('status', 'published').order('created_at', { ascending: false })
       const stats = await fetchStats((s || []).map((r) => r.id))
       setStories((s || []).map((r) => normalize(r, stats)))
+      const { data: pm } = await supabase.from('poems').select('id,title').eq('author_id', data.id).eq('status', 'published').order('created_at', { ascending: false })
+      setPoems(pm || [])
       const { count } = await supabase.from('follows').select('*', { count: 'exact', head: true }).eq('following_id', data.id)
       setFollowers(count || 0)
       if (user) {
@@ -82,9 +85,38 @@ export default function Profile() {
           <div className="actions"><button className="btn">Saqlash</button></div>
         </form>
       )}
+      {own && (
+        <section className="writebox" aria-label="Yozish">
+          <h2>Yozish</h2>
+          <div className="wgrid">
+            <div>
+              <h3>Hikoyalar</h3>
+              <div className="actions">
+                <Link className="btn small" to="/write/new">Yangi hikoya</Link>
+                <Link className="btn ghost small" to="/write">Hikoyalarim</Link>
+              </div>
+            </div>
+            <div>
+              <h3>Sheʼrlar</h3>
+              <div className="actions">
+                <Link className="btn small" to="/write/poems/new">Yangi sheʼr</Link>
+                <Link className="btn ghost small" to="/write/poems">Sheʼrlarim</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
       <h2>Hikoyalar</h2>
-      {stories.length === 0 && <p className="state">Hali e’lon qilingan hikoya yo‘q.</p>}
+      {stories.length === 0 && <p className="state">Hali eʼlon qilingan hikoya yo‘q.</p>}
       <div className="grid">{stories.map((s) => <StoryCard key={s.id} story={s} />)}</div>
+      {poems.length > 0 && (
+        <>
+          <h2>Sheʼrlar</h2>
+          <div className="tags">
+            {poems.map((x) => <Link key={x.id} className="chip" to={`/sherlar/${x.id}`}>{x.title}</Link>)}
+          </div>
+        </>
+      )}
     </main>
   )
 }

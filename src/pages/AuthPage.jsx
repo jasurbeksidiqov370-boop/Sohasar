@@ -37,7 +37,7 @@ export default function AuthPage() {
 
   return (
     <main className="wrap narrow">
-      <h1>{mode === 'signup' ? 'Şohasar’ga qo‘shiling' : 'Şohasar’ga kirish'}</h1>
+      <h1>{mode === 'signup' ? 'Şohasarʼga qo‘shiling' : 'Şohasarʼga kirish'}</h1>
       <form onSubmit={submit} className="form">
         {mode === 'signup' && (
           <label>Foydalanuvchi nomi

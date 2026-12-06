@@ -2,8 +2,8 @@
 
 Uzbek-language reading and writing site. React + Vite on Netlify, Supabase for accounts and data.
 
-Update 3: AdSense tag + ads.txt, visit and read counters. Run supabase/update-2.sql, then supabase/update-3.sql (if not done yet), BEFORE deploying.
-1. Run `supabase/update-2.sql` in the Supabase SQL Editor (once, BEFORE deploying).
-2. Upload these files to GitHub (they replace the old ones). Netlify rebuilds by itself.
+Update 4: Sheʼrlar (vertical poem feed with like, save, share). "Yozish" moved to the profile page.
+Run in the Supabase SQL Editor, in order, if not done yet: update-2.sql, update-3.sql, update-4.sql.
+Then upload these files to GitHub (they replace the old ones). Netlify rebuilds by itself.
 
-Until there are 8 real published stories, 10 sample stories are shown so the home page is never empty. They disappear on their own.
+Sample stories and poems are shown until there are enough real ones (8 stories, 10 poems).

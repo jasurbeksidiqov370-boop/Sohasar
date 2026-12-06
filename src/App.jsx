@@ -14,6 +14,9 @@ import StoryEditor from './pages/StoryEditor.jsx'
 import ChapterEditor from './pages/ChapterEditor.jsx'
 import Profile from './pages/Profile.jsx'
 import Library from './pages/Library.jsx'
+import Poems from './pages/Poems.jsx'
+import WritePoems from './pages/WritePoems.jsx'
+import PoemEditor from './pages/PoemEditor.jsx'
 
 function RequireAuth({ children }) {
   const { user, ready } = useAuth()
@@ -61,7 +64,7 @@ function Header() {
           <NavLink to="/" end>Bosh sahifa</NavLink>
           <Link to={{ pathname: '/', hash: '#catalog' }}>Katalog</Link>
           {user && <NavLink to="/library">Kutubxona</NavLink>}
-          {user && <NavLink to="/write">Yozish</NavLink>}
+          <NavLink to="/sherlar">Sheʼrlar</NavLink>
         </nav>
         <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); go(q, false) }}>
           <input type="search" value={q} onChange={onChange} placeholder="Nima qidiramiz?" aria-label="Qidiruv" />
@@ -107,8 +110,8 @@ function Layout() {
 function Setup() {
   return (
     <main className="wrap narrow">
-      <h1>Ma’lumotlar bazasini ulang</h1>
-      <p>Şohasar uchun Supabase loyihasi kerak. Netlify’da <b>Site configuration → Environment variables</b> bo‘limiga quyidagi ikkita o‘zgaruvchini qo‘shing va saytni qayta yuklang:</p>
+      <h1>Maʼlumotlar bazasini ulang</h1>
+      <p>Şohasar uchun Supabase loyihasi kerak. Netlifyʼda <b>Site configuration → Environment variables</b> bo‘limiga quyidagi ikkita o‘zgaruvchini qo‘shing va saytni qayta yuklang:</p>
       <pre>VITE_SUPABASE_URL{'\n'}VITE_SUPABASE_ANON_KEY</pre>
     </main>
   )
@@ -120,6 +123,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/read/:chapterId" element={<Reader />} />
+      <Route path="/sherlar" element={<Poems />} />
+      <Route path="/sherlar/:id" element={<Poems />} />
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<AuthPage />} />
@@ -127,6 +132,9 @@ export default function App() {
         <Route path="/u/:username" element={<Profile />} />
         <Route path="/library" element={<RequireAuth><Library /></RequireAuth>} />
         <Route path="/write" element={<RequireAuth><Write /></RequireAuth>} />
+        <Route path="/write/poems" element={<RequireAuth><WritePoems /></RequireAuth>} />
+        <Route path="/write/poems/new" element={<RequireAuth><PoemEditor /></RequireAuth>} />
+        <Route path="/write/poems/:id" element={<RequireAuth><PoemEditor /></RequireAuth>} />
         <Route path="/write/new" element={<RequireAuth><StoryEditor /></RequireAuth>} />
         <Route path="/write/:id" element={<RequireAuth><StoryEditor /></RequireAuth>} />
         <Route path="/write/:storyId/chapter/:chapterId" element={<RequireAuth><ChapterEditor /></RequireAuth>} />

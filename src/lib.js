@@ -1,6 +1,6 @@
 export const GENRES = [
   'Romantika', 'Fantastika', 'Detektiv', 'Ilmiy fantastika', 'Tarixiy',
-  'Qo‘rqinchli', 'She’riyat', 'O‘smirlar', 'Komediya', 'Drama',
+  'Qo‘rqinchli', 'Sheʼriyat', 'O‘smirlar', 'Komediya', 'Drama',
 ]
 export const AGES = ['6+', '12+', '16+', '18+']
 const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']

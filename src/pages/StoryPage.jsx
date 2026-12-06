@@ -161,7 +161,7 @@ export default function StoryPage() {
               </>
             )}
             {tab === 'chapters' && (chapters.length === 0
-              ? <p className="state">Hali bob e’lon qilinmagan.</p>
+              ? <p className="state">Hali bob eʼlon qilinmagan.</p>
               : <ol className="chlist">{chapters.map((c, i) => (
                   <li key={c.id}><Link to={`/read/${c.id}`}>
                     <span>{demo ? c.title : `${i + 1}-bob. ${c.title}`}</span>

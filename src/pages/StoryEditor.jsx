@@ -102,7 +102,7 @@ export default function StoryEditor() {
         <label>Ko‘rinish
           <select value={form.status} onChange={set('status')}>
             <option value="draft">Qoralama (faqat siz ko‘rasiz)</option>
-            <option value="published">E’lon qilingan (hamma ko‘radi)</option>
+            <option value="published">Eʼlon qilingan (hamma ko‘radi)</option>
           </select>
         </label>
         {error && <p className="error" role="alert">{error}</p>}
@@ -124,7 +124,7 @@ export default function StoryEditor() {
             {chapters.map((c) => (
               <li key={c.id} className="row-between">
                 <Link to={`/write/${id}/chapter/${c.id}`}>{c.title}</Link>
-                <span className="muted">{c.status === 'published' ? 'E’lon qilingan' : 'Qoralama'}</span>
+                <span className="muted">{c.status === 'published' ? 'Eʼlon qilingan' : 'Qoralama'}</span>
               </li>
             ))}
           </ol>
