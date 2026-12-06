@@ -1,9 +1,10 @@
 import { Routes, Route, Link, NavLink, Outlet, useNavigate, useLocation, Navigate } from 'react-router-dom'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { configured, supabase } from './supabase'
 import { useAuth } from './AuthContext.jsx'
 import { useTheme } from './theme.jsx'
 import { toast } from './lib.js'
+import { countVisit, fmtNum } from './stats.js'
 import Home from './pages/Home.jsx'
 import AuthPage from './pages/AuthPage.jsx'
 import StoryPage from './pages/StoryPage.jsx'
@@ -81,12 +82,24 @@ function Header() {
   )
 }
 
+function Footer() {
+  const [t, setT] = useState(null)
+  useEffect(() => {
+    supabase.rpc('site_totals').then(({ data, error }) => { if (!error && data?.[0]) setT(data[0]) }, () => {})
+  }, [])
+  return (
+    <p className="foot">
+      Şohasar{t ? ` · Jami tashriflar: ${fmtNum(t.total)} · Bugun: ${fmtNum(t.today)}` : ''}
+    </p>
+  )
+}
+
 function Layout() {
   return (
     <>
       <Header />
       <Outlet />
-      <p className="foot">Şohasar</p>
+      <Footer />
     </>
   )
 }
@@ -102,6 +115,7 @@ function Setup() {
 }
 
 export default function App() {
+  useEffect(() => { if (configured) countVisit() }, [])
   if (!configured) return <Setup />
   return (
     <Routes>

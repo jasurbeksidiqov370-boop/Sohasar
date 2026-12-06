@@ -2,7 +2,7 @@
 
 Uzbek-language reading and writing site. React + Vite on Netlify, Supabase for accounts and data.
 
-Update 2 (new look, Uzbek text, star ratings, full-screen reader):
+Update 3: AdSense tag + ads.txt, visit and read counters. Run supabase/update-2.sql, then supabase/update-3.sql (if not done yet), BEFORE deploying.
 1. Run `supabase/update-2.sql` in the Supabase SQL Editor (once, BEFORE deploying).
 2. Upload these files to GitHub (they replace the old ones). Netlify rebuilds by itself.
 

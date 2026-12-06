@@ -58,3 +58,12 @@ export const progress = {
     } catch { /* storage unavailable */ }
   },
 }
+
+/* true only the first time per browser session, so refreshes do not inflate counts */
+export function once(key) {
+  try {
+    if (sessionStorage.getItem(key)) return false
+    sessionStorage.setItem(key, '1')
+  } catch { /* storage unavailable: count anyway */ }
+  return true
+}

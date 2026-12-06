@@ -4,6 +4,8 @@ import { supabase } from '../supabase'
 import { fmtDate, paragraphs, progress } from '../lib.js'
 import { demoById, demoChapterList, demoText, parseDemoChapter } from '../demo.js'
 import { useTheme } from '../theme.jsx'
+import { useAuth } from '../AuthContext.jsx'
+import { countChapterRead } from '../stats.js'
 import Comments from '../components/Comments.jsx'
 
 // Full-screen reading: no site header, only the story and a small control button.
@@ -11,6 +13,7 @@ export default function Reader() {
   const { chapterId } = useParams()
   const navigate = useNavigate()
   const { night, toggleNight } = useTheme()
+  const { user, ready } = useAuth()
   const [data, setData] = useState(undefined)
   const [open, setOpen] = useState(false)
   const [size, setSize] = useState(() => {
@@ -39,7 +42,7 @@ export default function Reader() {
         return
       }
       const { data: c } = await supabase.from('chapters')
-        .select('*,stories(id,title,cover_url,genre,created_at,profiles!stories_author_id_fkey(username,display_name))')
+        .select('*,stories(id,title,author_id,cover_url,genre,created_at,profiles!stories_author_id_fkey(username,display_name))')
         .eq('id', chapterId).maybeSingle()
       if (cancelled) return
       if (!c) { setData(null); return }
@@ -49,7 +52,7 @@ export default function Reader() {
       const list = (all || []).map((x, i) => ({ ...x, title: `${i + 1}-bob. ${x.title}` }))
       const index = Math.max(0, list.findIndex((x) => x.id === c.id))
       const author = c.stories.profiles?.display_name || c.stories.profiles?.username || ''
-      setData({ demo: false, storyId: c.story_id, storyTitle: c.stories.title, author, date: c.created_at,
+      setData({ demo: false, authorId: c.stories.author_id, storyId: c.story_id, storyTitle: c.stories.title, author, date: c.created_at,
         title: list[index]?.title || c.title, paras: paragraphs(c.body), list, index, chapterId: c.id })
       progress.set(c.story_id, { id: c.story_id, title: c.stories.title, author_name: author, genre: c.stories.genre,
         cover_url: c.stories.cover_url, rating: 0, votes: 0, created_at: c.stories.created_at, chapterId: c.id })
@@ -57,6 +60,11 @@ export default function Reader() {
     })()
     return () => { cancelled = true }
   }, [chapterId])
+
+  useEffect(() => {
+    if (!data || data.demo || !ready) return
+    if (user?.id !== data.authorId) countChapterRead(data.chapterId)
+  }, [data, ready, user])
 
   useEffect(() => {
     const onKey = (e) => {
