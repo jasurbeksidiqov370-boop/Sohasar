@@ -14,10 +14,10 @@ export default function Write() {
       .then(async ({ data }) => {
         const rows = data || []
         // optional counters (ignored if the database update has not been run)
-        const { data: st } = await supabase.from('stories').select('id,views,chapters(reads)').eq('author_id', user.id)
+        const { data: st } = await supabase.from('stories').select('id,chapters(reads)').eq('author_id', user.id)
         const m = {}
-        ;(st || []).forEach((r) => { m[r.id] = { views: r.views || 0, reads: (r.chapters || []).reduce((a, c) => a + (c.reads || 0), 0) } })
-        setStories(rows.map((r) => ({ ...r, ...(m[r.id] || { views: 0, reads: 0 }) })))
+        ;(st || []).forEach((r) => { m[r.id] = { reads: (r.chapters || []).reduce((a, c) => a + (c.reads || 0), 0) } })
+        setStories(rows.map((r) => ({ ...r, ...(m[r.id] || { reads: 0 }) })))
       })
   }, [user])
 
@@ -34,7 +34,7 @@ export default function Write() {
           <li key={s.id} className="row-between">
             <div>
               <Link to={`/write/${s.id}`}><strong>{s.title}</strong></Link>
-              <p className="muted">{s.chapters?.[0]?.count ?? 0} ta bob · {s.status === 'published' ? 'Eʼlon qilingan' : 'Qoralama'} · {fmtNum(s.views)} ko‘rish · {fmtNum(s.reads)} o‘qish</p>
+              <p className="muted">{s.chapters?.[0]?.count ?? 0} ta bob · {s.status === 'published' ? 'Eʼlon qilingan' : 'Qoralama'} · {fmtNum(s.reads)} o‘qish</p>
             </div>
             <Link className="btn ghost small" to={`/story/${s.id}`}>Ko‘rish</Link>
           </li>

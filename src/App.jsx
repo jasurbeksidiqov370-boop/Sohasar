@@ -63,8 +63,8 @@ function Header() {
         <nav className="menu" aria-label="Asosiy menyu">
           <NavLink to="/" end>Bosh sahifa</NavLink>
           <Link to={{ pathname: '/', hash: '#catalog' }}>Katalog</Link>
-          {user && <NavLink to="/library">Kutubxona</NavLink>}
           <NavLink to="/sherlar">Sheʼrlar</NavLink>
+          {user && <NavLink to="/library">Kutubxona</NavLink>}
         </nav>
         <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); go(q, false) }}>
           <input type="search" value={q} onChange={onChange} placeholder="Nima qidiramiz?" aria-label="Qidiruv" />

@@ -8,13 +8,13 @@ import { normalize, fetchStats, STORY_FIELDS } from '../data.js'
 import Cover from '../components/Cover.jsx'
 import Comments from '../components/Comments.jsx'
 import Stars from '../components/Stars.jsx'
-import { countStoryView, fmtNum } from '../stats.js'
+import { fmtNum } from '../stats.js'
 
 const DEMO_MSG = 'Bu namuna hikoya. Bu amal haqiqiy hikoyalarda ishlaydi.'
 
 export default function StoryPage() {
   const { id } = useParams()
-  const { user, ready } = useAuth()
+  const { user } = useAuth()
   const demo = isDemoId(id)
   const [story, setStory] = useState(undefined)
   const [chapters, setChapters] = useState([])
@@ -24,7 +24,6 @@ export default function StoryPage() {
   const [following, setFollowing] = useState(false)
   const [commentCount, setCommentCount] = useState(0)
   const [version, setVersion] = useState(0)
-  const [views, setViews] = useState(0)
   const [reads, setReads] = useState(0)
 
   useEffect(() => {
@@ -35,7 +34,7 @@ export default function StoryPage() {
         const s = demoById(id)
         if (!cancelled) {
           setStory(s || null); setChapters(s ? demoChapterList(s) : [])
-          setViews(s ? s.votes * 9 : 0); setReads(s ? s.votes * 4 : 0)
+          setReads(s ? s.votes * 4 : 0)
         }
         return
       }
@@ -48,13 +47,9 @@ export default function StoryPage() {
       if (cancelled) return
       setStory(normalize(row, stats)); setChapters(ch || [])
       // counters are optional: if the database update has not been run yet, they simply show 0
-      const [v, rr] = await Promise.all([
-        supabase.from('stories').select('views').eq('id', id).maybeSingle(),
-        supabase.from('chapters').select('reads').eq('story_id', id).eq('status', 'published'),
-      ])
+      const { data: rr } = await supabase.from('chapters').select('reads').eq('story_id', id).eq('status', 'published')
       if (cancelled) return
-      setViews(v.data?.views || 0)
-      setReads((rr.data || []).reduce((a, c) => a + (c.reads || 0), 0))
+      setReads((rr || []).reduce((a, c) => a + (c.reads || 0), 0))
       if (user) {
         const [r, l, f] = await Promise.all([
           supabase.from('story_ratings').select('rating').eq('story_id', id).eq('user_id', user.id).maybeSingle(),
@@ -67,11 +62,6 @@ export default function StoryPage() {
     })()
     return () => { cancelled = true }
   }, [id, user, version])
-
-  useEffect(() => {
-    if (!story || story.demo || !ready) return
-    if (user?.id !== story.author_id) countStoryView(story.id)
-  }, [story?.id, ready, user?.id])
 
   useEffect(() => { if (story) document.title = `${story.title} — Şohasar`; return () => { document.title = 'Şohasar' } }, [story])
 
@@ -141,7 +131,7 @@ export default function StoryPage() {
           {story.alt_title && <p className="alt">{story.alt_title}</p>}
           <p className="by">Muallif: {story.author_username
             ? <Link to={`/u/${story.author_username}`}>{story.author_name}</Link> : story.author_name}</p>
-          <p className="by">Ko‘rishlar: {fmtNum(views)} · O‘qishlar: {fmtNum(reads)}</p>
+          <p className="by">O‘qishlar: {fmtNum(reads)}</p>
           {story.status === 'draft' && <p className="notice">Bu hikoya qoralama. Uni faqat siz ko‘rasiz.</p>}
           <div className="mtabs" role="tablist">
             {tabBtn('desc', 'Tavsif')}

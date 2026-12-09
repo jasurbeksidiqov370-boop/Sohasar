@@ -1,16 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useSearchParams, Link } from 'react-router-dom'
 import { supabase } from '../supabase'
-import { GENRES, progress } from '../lib.js'
+import { GENRES } from '../lib.js'
 import { DEMO, DEMO_THRESHOLD } from '../demo.js'
 import { normalize, fetchStats, STORY_FIELDS } from '../data.js'
 import StoryCard from '../components/StoryCard.jsx'
 
 const TABS = [
-  ['reading', 'Hozir o‘qilmoqda'],
-  ['continue', 'O‘qishni davom ettirish'],
-  ['popular', 'Mashhur yangiliklar'],
-  ['new', 'Katalogdagi yangiliklar'],
+  ['trending', 'Trenddagilar'],
+  ['new', 'Yangilar'],
+  ['popular', 'Ommaboplar'],
 ]
 
 export default function Home() {
@@ -18,9 +17,10 @@ export default function Home() {
   const loc = useLocation()
   const genre = params.get('genre') || ''
   const q = params.get('q') || ''
-  const [tab, setTab] = useState('reading')
+  const [tab, setTab] = useState('trending')
   const [real, setReal] = useState(null)
   const [loadError, setLoadError] = useState('')
+  const [reads, setReads] = useState({})
   const row = useRef(null)
 
   useEffect(() => {
@@ -30,8 +30,15 @@ export default function Home() {
         .eq('status', 'published').order('created_at', { ascending: false }).limit(100)
       if (cancelled) return
       if (error) { setLoadError(error.message); setReal([]); return }
-      const stats = await fetchStats((data || []).map((s) => s.id))
-      if (!cancelled) setReal((data || []).map((r) => normalize(r, stats)))
+      const ids = (data || []).map((s) => s.id)
+      const stats = await fetchStats(ids)
+      // reads per story (optional: ignored if the counters were never set up)
+      const rd = {}
+      if (ids.length) {
+        const { data: ch } = await supabase.from('chapters').select('story_id,reads').in('story_id', ids)
+        ;(ch || []).forEach((c) => { rd[c.story_id] = (rd[c.story_id] || 0) + (c.reads || 0) })
+      }
+      if (!cancelled) { setReads(rd); setReal((data || []).map((r) => normalize(r, stats))) }
     })()
     return () => { cancelled = true }
   }, [])
@@ -45,15 +52,18 @@ export default function Home() {
     return real.length < DEMO_THRESHOLD ? [...real, ...DEMO] : real
   }, [real])
 
+  // Ommaboplar = most read and rated of all time.
+  // Trenddagilar = the same score, but newer stories count for more.
   const lists = useMemo(() => {
-    const byDate = (k) => [...all].sort((a, b) => String(b[k]).localeCompare(String(a[k])))
+    const readsOf = (s) => (s.demo ? s.votes * 4 : reads[s.id] || 0)
+    const score = (s) => readsOf(s) + 5 * s.votes
+    const ageDays = (s) => Math.max(0, (Date.now() - new Date(s.created_at).getTime()) / 864e5)
     return {
-      reading: byDate('updated_at'),
-      popular: [...all].sort((a, b) => b.votes - a.votes || b.rating - a.rating),
-      new: byDate('created_at'),
-      continue: progress.all(),
+      trending: [...all].sort((a, b) => score(b) / (ageDays(b) + 3) - score(a) / (ageDays(a) + 3)),
+      new: [...all].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))),
+      popular: [...all].sort((a, b) => score(b) - score(a) || b.rating - a.rating),
     }
-  }, [all])
+  }, [all, reads])
 
   const counts = useMemo(() => {
     const c = {}
@@ -91,7 +101,7 @@ export default function Home() {
           </div>
         </div>
         {rowList.length === 0
-          ? <p className="state">Hali hech narsa o‘qimadingiz. Biror hikoyani oching, shu yerda qoladi.</p>
+          ? <p className="state">Hozircha hech narsa yo‘q.</p>
           : <div className="row" ref={row}>{rowList.map((s) => <StoryCard key={s.id} story={s} />)}</div>}
       </section>
 
