@@ -1,7 +1,20 @@
-export const GENRES = [
-  'Romantika', 'Fantastika', 'Detektiv', 'Ilmiy fantastika', 'Tarixiy',
-  'Qo‘rqinchli', 'Sheʼriyat', 'O‘smirlar', 'Komediya', 'Drama',
+// Genre names are stored in the database exactly like this (old spelling), so they are
+// never rewritten; use genreLabel() to show them in the new alphabet.
+export const GENRES = [ // @keep
+  'Romantika', 'Fantastika', 'Detektiv', 'Ilmiy fantastika', 'Tarixiy', // @keep
+  'Qo‘rqinchli', 'Sheʼriyat', 'O‘smirlar', 'Komediya', 'Drama', // @keep
 ]
+
+// Old spelling -> new alphabet: Sh=Ş, Ch=Ç, Oʻ=Ö, Gʻ=Ğ
+export function toNew(text) {
+  return String(text)
+    .replace(/([oOgG])[‘ʻ]/g, (_, c) => ({ o: 'ö', O: 'Ö', g: 'ğ', G: 'Ğ' }[c]))
+    .replace(/[sS][hH]/g, (m) => (m[0] === 'S' ? 'Ş' : 'ş'))
+    .replace(/[cC][hH]/g, (m) => (m[0] === 'C' ? 'Ç' : 'ç'))
+}
+export const genreLabel = toNew
+// For searching: old and new spelling (and o' g' typed with a plain apostrophe) match each other
+export const fold = (text) => toNew(String(text).replace(/([oOgG])['’`´]/g, '$1‘')).toLowerCase()
 export const AGES = ['6+', '12+', '16+', '18+']
 const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
 

@@ -32,11 +32,11 @@ export default function PoemEditor() {
       ? await supabase.from('poems').insert({ ...row, author_id: user.id })
       : await supabase.from('poems').update(row).eq('id', id)
     setBusy(false)
-    if (error) { console.error(error); setError('Sheʼrni saqlab bo‘lmadi. Matn 1200 belgidan oshmasin va internetni tekshiring.'); return }
+    if (error) { console.error(error); setError('Şeʼrni saqlab bölmadi. Matn 1200 belgidan oşmasin va internetni tekşiring.'); return }
     navigate('/write/poems')
   }
   const remove = async () => {
-    if (!confirm('Sheʼr o‘chiriladi. Buni qaytarib bo‘lmaydi. Davom etasizmi?')) return
+    if (!confirm('Şeʼr öçiriladi. Buni qaytarib bölmaydi. Davom etasizmi?')) return
     await supabase.from('poems').delete().eq('id', id)
     navigate('/write/poems')
   }
@@ -46,13 +46,13 @@ export default function PoemEditor() {
 
   return (
     <main className="wrap narrow">
-      <p className="crumbs"><Link to="/write/poems">← Sheʼrlarim</Link></p>
-      <h1>{isNew ? 'Yangi sheʼr' : 'Sheʼrni tahrirlash'}</h1>
+      <p className="crumbs"><Link to="/write/poems">← Şeʼrlarim</Link></p>
+      <h1>{isNew ? 'Yangi şeʼr' : 'Şeʼrni tahrirlaş'}</h1>
       <form onSubmit={save} className="form">
         <label>Sarlavha
           <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required maxLength={80} />
         </label>
-        <label>Sheʼr matni <span className="muted">· har misra yangi qatordan; bandlar orasida bo‘sh qator qoldiring</span>
+        <label>Şeʼr matni <span className="muted">· har misra yangi qatordan; bandlar orasida böş qator qoldiring</span>
           <textarea className="editor" rows={10} value={form.body} maxLength={1200} required
             onChange={(e) => setForm({ ...form, body: e.target.value })} />
         </label>
@@ -66,20 +66,20 @@ export default function PoemEditor() {
             ))}
           </div>
         </div>
-        <div className="pm-prev" style={{ background: bg }} aria-label="Ko‘rinishi">
+        <div className="pm-prev" style={{ background: bg }} aria-label="Körinişi">
           <h4>{form.title || 'Sarlavha'}</h4>
-          {(form.body || 'Sheʼringiz shu yerda ko‘rinadi').split('\n').map((l, i) => (l.trim() ? <p key={i}>{l}</p> : <p key={i} className="gap" />))}
+          {(form.body || 'Şeʼringiz şu yerda körinadi').split('\n').map((l, i) => (l.trim() ? <p key={i}>{l}</p> : <p key={i} className="gap" />))}
         </div>
-        <label>Ko‘rinish
+        <label>Köriniş
           <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
-            <option value="published">Eʼlon qilingan (hamma ko‘radi)</option>
-            <option value="draft">Qoralama (faqat siz ko‘rasiz)</option>
+            <option value="published">Eʼlon qilingan (hamma köradi)</option>
+            <option value="draft">Qoralama (faqat siz körasiz)</option>
           </select>
         </label>
         {error && <p className="error" role="alert">{error}</p>}
         <div className="actions">
-          <button className="btn" disabled={busy}>{busy ? 'Saqlanmoqda…' : 'Saqlash'}</button>
-          {!isNew && <button type="button" className="btn ghost danger" onClick={remove}>Sheʼrni o‘chirish</button>}
+          <button className="btn" disabled={busy}>{busy ? 'Saqlanmoqda…' : 'Saqlaş'}</button>
+          {!isNew && <button type="button" className="btn ghost danger" onClick={remove}>Şeʼrni öçiriş</button>}
         </div>
       </form>
     </main>

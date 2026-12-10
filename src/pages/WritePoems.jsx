@@ -26,19 +26,19 @@ export default function WritePoems() {
     <main className="wrap narrow">
       {profile && <p className="crumbs"><Link to={`/u/${profile.username}`}>← Profil</Link></p>}
       <div className="row-between">
-        <h1>Sheʼrlarim</h1>
-        <Link className="btn" to="/write/poems/new">Yangi sheʼr</Link>
+        <h1>Şeʼrlarim</h1>
+        <Link className="btn" to="/write/poems/new">Yangi şeʼr</Link>
       </div>
       {items === null && <p className="state">Yuklanmoqda…</p>}
-      {items?.length === 0 && <p className="state">Hali sheʼr yozmagansiz. “Yangi sheʼr” tugmasini bosing.</p>}
+      {items?.length === 0 && <p className="state">Hali şeʼr yozmagansiz. “Yangi şeʼr” tugmasini bosing.</p>}
       <ul className="plain-list">
         {items?.map((p) => (
           <li key={p.id} className="row-between">
             <div>
               <Link to={`/write/poems/${p.id}`}><strong>{p.title}</strong></Link>
-              <p className="muted">{p.status === 'published' ? 'Eʼlon qilingan' : 'Qoralama'} · {p.likes} ta yoqtirish · {fmtDate(p.created_at)}</p>
+              <p className="muted">{p.status === 'published' ? 'Eʼlon qilingan' : 'Qoralama'} · {p.likes} ta yoqtiriş · {fmtDate(p.created_at)}</p>
             </div>
-            <Link className="btn ghost small" to={`/sherlar/${p.id}`}>Ko‘rish</Link>
+            <Link className="btn ghost small" to={`/sherlar/${p.id}`}>Köriş</Link>
           </li>
         ))}
       </ul>

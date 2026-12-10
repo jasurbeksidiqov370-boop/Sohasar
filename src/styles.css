@@ -259,3 +259,8 @@ img.cover{object-fit:cover}
   .tabs button,.tabs .all{white-space:nowrap;flex:none}
   .tabs .sp,.tabs .arrows{display:none}
 }
+
+/* Empty home page */
+.emptyhero{text-align:center;padding-top:4rem}
+.emptyhero p{color:var(--muted);margin:0 0 1.4rem}
+.pm-empty .btn{background:var(--acc);color:#17203a;border-color:var(--acc)}

@@ -23,7 +23,7 @@ export default function Library() {
     <main className="wrap">
       <h1>Kutubxonam</h1>
       {items === null && <p className="state">Yuklanmoqda…</p>}
-      {items?.length === 0 && <p className="state">Hali hech narsa saqlamagansiz. <Link to="/">O‘qiladigan hikoya toping.</Link></p>}
+      {items?.length === 0 && <p className="state">Hali heç narsa saqlamagansiz. <Link to="/">Öqiladigan hikoya toping.</Link></p>}
       <div className="grid">{items?.map((s) => <StoryCard key={s.id} story={s} />)}</div>
     </main>
   )

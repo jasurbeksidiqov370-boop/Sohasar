@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../supabase'
 import { useAuth } from '../AuthContext.jsx'
-import { GENRES, AGES, parseTags } from '../lib.js'
+import { GENRES, AGES, parseTags, genreLabel } from '../lib.js'
 
 export default function StoryEditor() {
   const { id } = useParams()
@@ -60,13 +60,13 @@ export default function StoryEditor() {
       }
     } catch (err) {
       console.error(err)
-      setError('Hikoyani saqlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.')
+      setError('Hikoyani saqlab bölmadi. Internetni tekşirib, qayta urinib köring.')
     }
     setBusy(false)
   }
 
   const remove = async () => {
-    if (!confirm('Hikoya va uning barcha boblari o‘chiriladi. Buni qaytarib bo‘lmaydi. Davom etasizmi?')) return
+    if (!confirm('Hikoya va uning barça boblari öçiriladi. Buni qaytarib bölmaydi. Davom etasizmi?')) return
     await supabase.from('stories').delete().eq('id', id)
     navigate('/write')
   }
@@ -75,41 +75,41 @@ export default function StoryEditor() {
 
   return (
     <main className="wrap narrow">
-      <h1>{isNew ? 'Yangi hikoya' : 'Hikoyani tahrirlash'}</h1>
+      <h1>{isNew ? 'Yangi hikoya' : 'Hikoyani tahrirlaş'}</h1>
       <form onSubmit={save} className="form">
         <label>Sarlavha
           <input value={form.title} onChange={set('title')} required maxLength={120} />
         </label>
-        <label>Qo‘shimcha nom <span className="muted">(ixtiyoriy)</span>
+        <label>Qöşimça nom <span className="muted">(ixtiyoriy)</span>
           <input value={form.alt_title} onChange={set('alt_title')} maxLength={120} />
         </label>
         <label>Tavsif
           <textarea rows={5} value={form.blurb} onChange={set('blurb')} maxLength={2000} placeholder="Hikoyangiz nima haqida?" />
         </label>
         <label>Janr
-          <select value={form.genre} onChange={set('genre')}>{GENRES.map((g) => <option key={g}>{g}</option>)}</select>
+          <select value={form.genre} onChange={set('genre')}>{GENRES.map((g) => <option key={g} value={g}>{genreLabel(g)}</option>)}</select>
         </label>
-        <label>Yosh chegarasi
+        <label>Yoş çegarasi
           <select value={form.age_rating} onChange={set('age_rating')}>{AGES.map((a) => <option key={a}>{a}</option>)}</select>
         </label>
         <label>Teglar <span className="muted">(vergul bilan ajrating)</span>
-          <input value={form.tags} onChange={set('tags')} placeholder="sevgi, oila, sarguzasht" />
+          <input value={form.tags} onChange={set('tags')} placeholder="sevgi, oila, sarguzaşt" />
         </label>
-        <label>Muqova rasmi <span className="muted">(ixtiyoriy; bo‘lmasa avtomatik yasaladi)</span>
+        <label>Muqova rasmi <span className="muted">(ixtiyoriy; bölmasa avtomatik yasaladi)</span>
           <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files[0] || null)} />
         </label>
         {form.cover_url && !file && <img className="cover thumb" src={form.cover_url} alt="Joriy muqova" />}
-        <label>Ko‘rinish
+        <label>Köriniş
           <select value={form.status} onChange={set('status')}>
-            <option value="draft">Qoralama (faqat siz ko‘rasiz)</option>
-            <option value="published">Eʼlon qilingan (hamma ko‘radi)</option>
+            <option value="draft">Qoralama (faqat siz körasiz)</option>
+            <option value="published">Eʼlon qilingan (hamma köradi)</option>
           </select>
         </label>
         {error && <p className="error" role="alert">{error}</p>}
         {msg && <p className="notice" role="status">{msg}</p>}
         <div className="actions">
-          <button className="btn" disabled={busy}>{busy ? 'Saqlanmoqda…' : 'Hikoyani saqlash'}</button>
-          {!isNew && <button type="button" className="btn ghost danger" onClick={remove}>Hikoyani o‘chirish</button>}
+          <button className="btn" disabled={busy}>{busy ? 'Saqlanmoqda…' : 'Hikoyani saqlaş'}</button>
+          {!isNew && <button type="button" className="btn ghost danger" onClick={remove}>Hikoyani öçiriş</button>}
         </div>
       </form>
 
@@ -119,7 +119,7 @@ export default function StoryEditor() {
             <h2>Boblar</h2>
             <Link className="btn small" to={`/write/${id}/chapter/new`}>Yangi bob</Link>
           </div>
-          {chapters.length === 0 && <p className="state">Hali bob yo‘q. Birinchi bobni qo‘shing.</p>}
+          {chapters.length === 0 && <p className="state">Hali bob yöq. Birinçi bobni qöşing.</p>}
           <ol className="plain-list">
             {chapters.map((c) => (
               <li key={c.id} className="row-between">

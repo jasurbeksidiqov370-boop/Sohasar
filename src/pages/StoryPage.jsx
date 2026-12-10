@@ -2,20 +2,16 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../supabase'
 import { useAuth } from '../AuthContext.jsx'
-import { fmtDate, paragraphs, progress, toast } from '../lib.js'
-import { isDemoId, demoById, demoChapterList } from '../demo.js'
+import { fmtDate, paragraphs, progress, toast, genreLabel } from '../lib.js'
 import { normalize, fetchStats, STORY_FIELDS } from '../data.js'
 import Cover from '../components/Cover.jsx'
 import Comments from '../components/Comments.jsx'
 import Stars from '../components/Stars.jsx'
 import { fmtNum } from '../stats.js'
 
-const DEMO_MSG = 'Bu namuna hikoya. Bu amal haqiqiy hikoyalarda ishlaydi.'
-
 export default function StoryPage() {
   const { id } = useParams()
   const { user } = useAuth()
-  const demo = isDemoId(id)
   const [story, setStory] = useState(undefined)
   const [chapters, setChapters] = useState([])
   const [tab, setTab] = useState('desc')
@@ -30,14 +26,6 @@ export default function StoryPage() {
     let cancelled = false
     setStory(undefined); setTab('desc')
     ;(async () => {
-      if (demo) {
-        const s = demoById(id)
-        if (!cancelled) {
-          setStory(s || null); setChapters(s ? demoChapterList(s) : [])
-          setReads(s ? s.votes * 4 : 0)
-        }
-        return
-      }
       const { data: row } = await supabase.from('stories').select(STORY_FIELDS).eq('id', id).maybeSingle()
       if (cancelled) return
       if (!row) { setStory(null); return }
@@ -68,23 +56,20 @@ export default function StoryPage() {
   const needLogin = () => { toast('Avval hisobingizga kiring.'); return !user }
 
   const rate = async (n) => {
-    if (demo) return toast(DEMO_MSG)
     if (needLogin()) return
     const { error } = await supabase.from('story_ratings').upsert({ user_id: user.id, story_id: id, rating: n }, { onConflict: 'user_id,story_id' })
-    if (error) return toast('Bahoni saqlab bo‘lmadi.')
+    if (error) return toast('Bahoni saqlab bölmadi.')
     toast('Bahoyingiz qabul qilindi'); setVersion((v) => v + 1)
   }
   const toggleSave = async () => {
-    if (demo) return toast(DEMO_MSG)
     if (needLogin()) return
     if (saved) await supabase.from('library').delete().eq('story_id', id).eq('user_id', user.id)
     else await supabase.from('library').insert({ story_id: id, user_id: user.id })
-    setSaved(!saved); toast(saved ? 'To‘plamdan olib tashlandi' : 'To‘plamga qo‘shildi')
+    setSaved(!saved); toast(saved ? 'Töplamdan olib taşlandi' : 'Töplamga qöşildi')
   }
   const toggleFollow = async () => {
-    if (demo) return toast(DEMO_MSG)
     if (needLogin()) return
-    if (user.id === story.author_id) return toast('O‘zingizni kuzata olmaysiz.')
+    if (user.id === story.author_id) return toast('Özingizni kuzata olmaysiz.')
     if (following) await supabase.from('follows').delete().eq('follower_id', user.id).eq('following_id', story.author_id)
     else await supabase.from('follows').insert({ follower_id: user.id, following_id: story.author_id })
     setFollowing(!following)
@@ -95,7 +80,7 @@ export default function StoryPage() {
   }
 
   if (story === undefined) return <p className="state">Yuklanmoqda…</p>
-  if (story === null) return <main className="wrap narrow"><h1>Hikoya topilmadi</h1><Link to="/">Bosh sahifaga qaytish</Link></main>
+  if (story === null) return <main className="wrap narrow"><h1>Hikoya topilmadi</h1><Link to="/">Boş sahifaga qaytiş</Link></main>
 
   const saved_p = progress.get(story.id)
   const startId = saved_p && chapters.some((c) => c.id === saved_p.chapterId) ? saved_p.chapterId : chapters[0]?.id
@@ -105,7 +90,7 @@ export default function StoryPage() {
   return (
     <main className="wrap">
       <p className="crumbs">
-        <Link to="/">Bosh sahifa</Link> » <Link to={{ pathname: '/', hash: '#catalog' }}>Katalog</Link> » <Link to={`/?genre=${encodeURIComponent(story.genre || '')}#catalog`}>{story.genre}</Link> » {story.title}
+        <Link to="/">Boş sahifa</Link> » <Link to={{ pathname: '/', hash: '#catalog' }}>Katalog</Link> » <Link to={`/?genre=${encodeURIComponent(story.genre || '')}#catalog`}>{genreLabel(story.genre || '')}</Link> » {story.title}
       </p>
       <div className="story">
         <aside className="side">
@@ -115,24 +100,24 @@ export default function StoryPage() {
           </div>
           <div className="btns">
             {startId
-              ? <Link className="start" to={`/read/${startId}`}>{saved_p ? 'O‘qishni davom ettirish' : 'O‘qishni boshlash'}</Link>
-              : <span className="start off">Boblar hali yo‘q</span>}
+              ? <Link className="start" to={`/read/${startId}`}>{saved_p ? 'Öqişni davom ettiriş' : 'Öqişni boşlaş'}</Link>
+              : <span className="start off">Boblar hali yöq</span>}
             <div className="two">
-              <button className={saved ? 'sbtn on' : 'sbtn'} onClick={toggleSave} aria-pressed={saved}>{saved ? 'To‘plamda' : 'To‘plam'}</button>
-              <button className={following ? 'sbtn on' : 'sbtn'} onClick={toggleFollow} aria-pressed={following}>{following ? 'Kuzatilmoqda' : 'Kuzatish'}</button>
+              <button className={saved ? 'sbtn on' : 'sbtn'} onClick={toggleSave} aria-pressed={saved}>{saved ? 'Töplamda' : 'Töplam'}</button>
+              <button className={following ? 'sbtn on' : 'sbtn'} onClick={toggleFollow} aria-pressed={following}>{following ? 'Kuzatilmoqda' : 'Kuzatiş'}</button>
             </div>
-            {isOwner && <Link className="sbtn wide" to={`/write/${story.id}`}>Hikoyani tahrirlash</Link>}
+            {isOwner && <Link className="sbtn wide" to={`/write/${story.id}`}>Hikoyani tahrirlaş</Link>}
           </div>
         </aside>
 
         <section className="main">
-          <button className="share" onClick={share} aria-label="Ulashish">⤴</button>
+          <button className="share" onClick={share} aria-label="Ulaşiş">⤴</button>
           <h1>{story.title}</h1>
           {story.alt_title && <p className="alt">{story.alt_title}</p>}
           <p className="by">Muallif: {story.author_username
             ? <Link to={`/u/${story.author_username}`}>{story.author_name}</Link> : story.author_name}</p>
-          <p className="by">O‘qishlar: {fmtNum(reads)}</p>
-          {story.status === 'draft' && <p className="notice">Bu hikoya qoralama. Uni faqat siz ko‘rasiz.</p>}
+          <p className="by">Öqişlar: {fmtNum(reads)}</p>
+          {story.status === 'draft' && <p className="notice">Bu hikoya qoralama. Uni faqat siz körasiz.</p>}
           <div className="mtabs" role="tablist">
             {tabBtn('desc', 'Tavsif')}
             {tabBtn('chapters', `Boblar (${chapters.length})`)}
@@ -145,7 +130,7 @@ export default function StoryPage() {
               <>
                 {paragraphs(story.blurb).map((p, i) => <p key={i}>{p}</p>)}
                 <div className="tags">
-                  {story.genre && <span className="chip sm">{story.genre}</span>}
+                  {story.genre && <span className="chip sm">{genreLabel(story.genre)}</span>}
                   {story.tags?.map((t) => <span key={t} className="chip sm">{t}</span>)}
                 </div>
               </>
@@ -154,10 +139,10 @@ export default function StoryPage() {
               ? <p className="state">Hali bob eʼlon qilinmagan.</p>
               : <ol className="chlist">{chapters.map((c, i) => (
                   <li key={c.id}><Link to={`/read/${c.id}`}>
-                    <span>{demo ? c.title : `${i + 1}-bob. ${c.title}`}</span>
+                    <span>{`${i + 1}-bob. ${c.title}`}</span>
                     <span className="d">{fmtDate(c.created_at)}</span>
                   </Link></li>))}</ol>)}
-            {tab === 'comments' && <Comments storyId={story.id} demo={demo} onCount={setCommentCount} />}
+            {tab === 'comments' && <Comments storyId={story.id} onCount={setCommentCount} />}
           </div>
         </section>
       </div>

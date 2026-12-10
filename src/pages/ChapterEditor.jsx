@@ -31,21 +31,21 @@ export default function ChapterEditor() {
       const position = (last?.[0]?.position ?? 0) + 1
       const { error } = await supabase.from('chapters').insert({ ...form, story_id: storyId, position })
       setBusy(false)
-      if (error) { setError('Bobni saqlab bo‘lmadi. Qayta urinib ko‘ring.'); return }
+      if (error) { setError('Bobni saqlab bölmadi. Qayta urinib köring.'); return }
       await supabase.from('stories').update({ updated_at: new Date().toISOString() }).eq('id', storyId)
       navigate(`/write/${storyId}`)
     } else {
       const { error } = await supabase.from('chapters')
         .update({ ...form, updated_at: new Date().toISOString() }).eq('id', chapterId)
       setBusy(false)
-      if (error) { setError('Bobni saqlab bo‘lmadi. Qayta urinib ko‘ring.'); return }
+      if (error) { setError('Bobni saqlab bölmadi. Qayta urinib köring.'); return }
       await supabase.from('stories').update({ updated_at: new Date().toISOString() }).eq('id', storyId)
       setMsg('Saqlandi.')
     }
   }
 
   const remove = async () => {
-    if (!confirm('Bob o‘chiriladi. Buni qaytarib bo‘lmaydi. Davom etasizmi?')) return
+    if (!confirm('Bob öçiriladi. Buni qaytarib bölmaydi. Davom etasizmi?')) return
     await supabase.from('chapters').delete().eq('id', chapterId)
     navigate(`/write/${storyId}`)
   }
@@ -54,26 +54,26 @@ export default function ChapterEditor() {
 
   return (
     <main className="wrap narrow">
-      <p className="crumbs"><Link to={`/write/${storyId}`}>← Hikoyaga qaytish</Link></p>
-      <h1>{isNew ? 'Yangi bob' : 'Bobni tahrirlash'}</h1>
+      <p className="crumbs"><Link to={`/write/${storyId}`}>← Hikoyaga qaytiş</Link></p>
+      <h1>{isNew ? 'Yangi bob' : 'Bobni tahrirlaş'}</h1>
       <form onSubmit={save} className="form">
         <label>Bob nomi
           <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required maxLength={120} />
         </label>
-        <label>Matn <span className="muted">· {wordCount(form.body)} ta so‘z · yangi abzats uchun Enter bosing</span>
+        <label>Matn <span className="muted">· {wordCount(form.body)} ta söz · yangi abzats uçun Enter bosing</span>
           <textarea className="editor" rows={22} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
         </label>
-        <label>Ko‘rinish
+        <label>Köriniş
           <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
-            <option value="draft">Qoralama (faqat siz ko‘rasiz)</option>
-            <option value="published">Eʼlon qilingan (o‘quvchilar ko‘radi)</option>
+            <option value="draft">Qoralama (faqat siz körasiz)</option>
+            <option value="published">Eʼlon qilingan (öquvçilar köradi)</option>
           </select>
         </label>
         {error && <p className="error" role="alert">{error}</p>}
         {msg && <p className="notice" role="status">{msg}</p>}
         <div className="actions">
-          <button className="btn" disabled={busy}>{busy ? 'Saqlanmoqda…' : 'Bobni saqlash'}</button>
-          {!isNew && <button type="button" className="btn ghost danger" onClick={remove}>Bobni o‘chirish</button>}
+          <button className="btn" disabled={busy}>{busy ? 'Saqlanmoqda…' : 'Bobni saqlaş'}</button>
+          {!isNew && <button type="button" className="btn ghost danger" onClick={remove}>Bobni öçiriş</button>}
         </div>
       </form>
     </main>

@@ -53,7 +53,7 @@ export default function Profile() {
   const saveProfile = async (e) => {
     e.preventDefault()
     const { error } = await supabase.from('profiles').update({ display_name: form.display_name.trim() || p.username, bio: form.bio.trim() }).eq('id', p.id)
-    if (error) return toast('Saqlab bo‘lmadi.')
+    if (error) return toast('Saqlab bölmadi.')
     setP({ ...p, display_name: form.display_name.trim() || p.username, bio: form.bio.trim() })
     setEditing(false); toast('Saqlandi')
   }
@@ -67,27 +67,27 @@ export default function Profile() {
       <section className="profile-head">
         <div>
           <h1>{p.display_name || p.username}</h1>
-          <p className="muted">@{p.username} · {followers} ta kuzatuvchi</p>
+          <p className="muted">@{p.username} · {followers} ta kuzatuvçi</p>
           {p.bio && <p>{p.bio}</p>}
         </div>
         {own
-          ? <button className="btn ghost" onClick={() => setEditing(!editing)}>{editing ? 'Bekor qilish' : 'Profilni tahrirlash'}</button>
-          : user && <button className={following ? 'btn ghost' : 'btn'} onClick={toggle} aria-pressed={following}>{following ? 'Kuzatilmoqda' : 'Kuzatish'}</button>}
+          ? <button className="btn ghost" onClick={() => setEditing(!editing)}>{editing ? 'Bekor qiliş' : 'Profilni tahrirlaş'}</button>
+          : user && <button className={following ? 'btn ghost' : 'btn'} onClick={toggle} aria-pressed={following}>{following ? 'Kuzatilmoqda' : 'Kuzatiş'}</button>}
       </section>
       {editing && (
         <form className="form narrow-form" onSubmit={saveProfile}>
           <label>Ism
             <input value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} maxLength={60} />
           </label>
-          <label>O‘zingiz haqingizda
+          <label>Özingiz haqingizda
             <textarea rows={3} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} maxLength={300} />
           </label>
-          <div className="actions"><button className="btn">Saqlash</button></div>
+          <div className="actions"><button className="btn">Saqlaş</button></div>
         </form>
       )}
       {own && (
-        <section className="writebox" aria-label="Yozish">
-          <h2>Yozish</h2>
+        <section className="writebox" aria-label="Yoziş">
+          <h2>Yoziş</h2>
           <div className="wgrid">
             <div>
               <h3>Hikoyalar</h3>
@@ -97,21 +97,21 @@ export default function Profile() {
               </div>
             </div>
             <div>
-              <h3>Sheʼrlar</h3>
+              <h3>Şeʼrlar</h3>
               <div className="actions">
-                <Link className="btn small" to="/write/poems/new">Yangi sheʼr</Link>
-                <Link className="btn ghost small" to="/write/poems">Sheʼrlarim</Link>
+                <Link className="btn small" to="/write/poems/new">Yangi şeʼr</Link>
+                <Link className="btn ghost small" to="/write/poems">Şeʼrlarim</Link>
               </div>
             </div>
           </div>
         </section>
       )}
       <h2>Hikoyalar</h2>
-      {stories.length === 0 && <p className="state">Hali eʼlon qilingan hikoya yo‘q.</p>}
+      {stories.length === 0 && <p className="state">Hali eʼlon qilingan hikoya yöq.</p>}
       <div className="grid">{stories.map((s) => <StoryCard key={s.id} story={s} />)}</div>
       {poems.length > 0 && (
         <>
-          <h2>Sheʼrlar</h2>
+          <h2>Şeʼrlar</h2>
           <div className="tags">
             {poems.map((x) => <Link key={x.id} className="chip" to={`/sherlar/${x.id}`}>{x.title}</Link>)}
           </div>

@@ -27,7 +27,7 @@ function RequireAuth({ children }) {
 
 function Logo() {
   return (
-    <Link to="/" className="logo" aria-label="Şohasar bosh sahifa">
+    <Link to="/" className="logo" aria-label="Şohasar boş sahifa">
       <svg viewBox="0 0 34 34" aria-hidden="true">
         <rect width="34" height="34" rx="9" fill="#17203a" />
         <path d="M8 10h7c1.1 0 2 .9 2 2v13c0-1.1-.9-2-2-2H8zM26 10h-7c-1.1 0-2 .9-2 2v13c0-1.1.9-2 2-2h7z"
@@ -61,9 +61,9 @@ function Header() {
       <div className="top-in">
         <Logo />
         <nav className="menu" aria-label="Asosiy menyu">
-          <NavLink to="/" end>Bosh sahifa</NavLink>
+          <NavLink to="/" end>Boş sahifa</NavLink>
           <Link to={{ pathname: '/', hash: '#catalog' }}>Katalog</Link>
-          <NavLink to="/sherlar">Sheʼrlar</NavLink>
+          <NavLink to="/sherlar">Şeʼrlar</NavLink>
           {user && <NavLink to="/library">Kutubxona</NavLink>}
         </nav>
         <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); go(q, false) }}>
@@ -74,10 +74,10 @@ function Header() {
           {user ? (
             <>
               {profile && <Link to={`/u/${profile.username}`} className="who">@{profile.username}</Link>}
-              <button className="login" onClick={() => supabase.auth.signOut().then(() => toast('Chiqdingiz'))}>Chiqish</button>
+              <button className="login" onClick={() => supabase.auth.signOut().then(() => toast('Çiqdingiz'))}>Çiqiş</button>
             </>
           ) : (
-            <Link to="/login" className="login">Kirish</Link>
+            <Link to="/login" className="login">Kiriş</Link>
           )}
         </div>
       </div>
@@ -92,7 +92,7 @@ function Footer() {
   }, [])
   return (
     <p className="foot">
-      Şohasar{t ? ` · Jami tashriflar: ${fmtNum(t.total)} · Bugun: ${fmtNum(t.today)}` : ''}
+      Şohasar{t ? ` · Jami taşriflar: ${fmtNum(t.total)} · Bugun: ${fmtNum(t.today)}` : ''}
     </p>
   )
 }
@@ -111,7 +111,7 @@ function Setup() {
   return (
     <main className="wrap narrow">
       <h1>Maʼlumotlar bazasini ulang</h1>
-      <p>Şohasar uchun Supabase loyihasi kerak. Netlifyʼda <b>Site configuration → Environment variables</b> bo‘limiga quyidagi ikkita o‘zgaruvchini qo‘shing va saytni qayta yuklang:</p>
+      <p>Şohasar uçun Supabase loyihasi kerak. Netlifyʼda <b>Site configuration → Environment variables</b> bölimiga quyidagi ikkita özgaruvçini qöşing va saytni qayta yuklang:</p>
       <pre>VITE_SUPABASE_URL{'\n'}VITE_SUPABASE_ANON_KEY</pre>
     </main>
   )
@@ -138,7 +138,7 @@ export default function App() {
         <Route path="/write/new" element={<RequireAuth><StoryEditor /></RequireAuth>} />
         <Route path="/write/:id" element={<RequireAuth><StoryEditor /></RequireAuth>} />
         <Route path="/write/:storyId/chapter/:chapterId" element={<RequireAuth><ChapterEditor /></RequireAuth>} />
-        <Route path="*" element={<main className="wrap narrow"><h1>Sahifa topilmadi</h1><Link to="/">Bosh sahifaga qaytish</Link></main>} />
+        <Route path="*" element={<main className="wrap narrow"><h1>Sahifa topilmadi</h1><Link to="/">Boş sahifaga qaytiş</Link></main>} />
       </Route>
     </Routes>
   )

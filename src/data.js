@@ -5,7 +5,7 @@ export function normalize(row, stats = {}) {
   const st = stats[row.id] || {}
   const a = row.profiles || {}
   return {
-    id: row.id, demo: false, title: row.title,
+    id: row.id, title: row.title,
     author_name: a.display_name || a.username || '',
     author_username: a.username || null, author_id: row.author_id,
     genre: row.genre, age: row.age_rating || '12+', cover_url: row.cover_url,
